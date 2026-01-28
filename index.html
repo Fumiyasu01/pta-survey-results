@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PTAに関するアンケート 集計結果</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700;900&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#1a1a2e;
+  --ink-light:#3a3a5c;
+  --ink-muted:#6b6b8d;
+  --indigo:#2c3e6b;
+  --indigo-deep:#1b2a4a;
+  --vermillion:#c84b31;
+  --vermillion-light:#e8673d;
+  --gold:#d4a953;
+  --gold-light:#e8c97a;
+  --paper:#f7f4ed;
+  --paper-warm:#f2ece0;
+  --paper-dark:#e8e0d0;
+  --white:#fffdf7;
+  --card-shadow:0 2px 12px rgba(26,26,46,0.06),0 1px 3px rgba(26,26,46,0.04);
+  --card-shadow-hover:0 8px 32px rgba(26,26,46,0.1),0 2px 8px rgba(26,26,46,0.06);
+  --radius:10px;
+  --chart-1:#2c3e6b;--chart-2:#c84b31;--chart-3:#d4a953;--chart-4:#5a8a6a;
+  --chart-5:#7b6b9e;--chart-6:#c17d54;--chart-7:#4a7a8a;--chart-8:#9b5a6a;
+  --chart-9:#6a8a5a;--chart-10:#8a6a4a;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif;
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.8;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:url("data:image/svg+xml,%3Csvg width='400' height='400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.015'/%3E%3C/svg%3E");
+}
+
+/* ===== HEADER ===== */
+.hero{
+  background:linear-gradient(165deg,var(--indigo-deep) 0%,var(--indigo) 40%,#3d5a8a 100%);
+  color:var(--white);
+  padding:3.5rem 2rem 3rem;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 30h60M30 0v60' stroke='%23ffffff' stroke-width='0.3' opacity='0.07'/%3E%3C/svg%3E");
+}
+.hero::after{
+  content:'';position:absolute;bottom:-2px;left:0;right:0;height:6px;
+  background:linear-gradient(90deg,var(--vermillion),var(--gold),var(--vermillion));
+}
+.hero-inner{max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.hero-badge{
+  display:inline-block;
+  font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;
+  background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  padding:.35rem 1rem;border-radius:20px;margin-bottom:1.2rem;
+  font-weight:500;
+}
+.hero h1{
+  font-family:'Noto Serif JP',serif;font-weight:900;
+  font-size:clamp(1.6rem,4vw,2.6rem);
+  line-height:1.3;letter-spacing:.04em;
+  margin-bottom:.6rem;
+}
+.hero-sub{
+  font-size:.95rem;opacity:.75;font-weight:300;letter-spacing:.03em;
+}
+.hero-meta{
+  display:flex;gap:2rem;margin-top:1.5rem;flex-wrap:wrap;
+}
+.hero-meta-item{
+  display:flex;align-items:center;gap:.5rem;
+  font-size:.85rem;opacity:.8;
+}
+.hero-meta-item .num{
+  font-family:'Noto Serif JP',serif;font-weight:700;
+  font-size:1.6rem;color:var(--gold-light);opacity:1;
+}
+
+/* ===== NAV ===== */
+.nav-bar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(247,244,237,0.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--paper-dark);
+  transition:box-shadow .3s;
+}
+.nav-bar.scrolled{box-shadow:0 2px 20px rgba(26,26,46,0.08)}
+.nav-inner{
+  max-width:1100px;margin:0 auto;
+  display:flex;align-items:center;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+  padding:0 1rem;
+}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-link{
+  display:block;padding:.85rem 1rem;
+  font-size:.75rem;font-weight:500;letter-spacing:.02em;
+  color:var(--ink-muted);text-decoration:none;
+  white-space:nowrap;border-bottom:2px solid transparent;
+  transition:all .25s;position:relative;
+}
+.nav-link:hover{color:var(--indigo)}
+.nav-link.active{color:var(--vermillion);border-bottom-color:var(--vermillion);font-weight:600}
+.nav-link .qnum{
+  font-family:'Noto Serif JP',serif;font-weight:700;
+  margin-right:.3rem;
+}
+
+/* ===== LAYOUT ===== */
+.container{max-width:1100px;margin:0 auto;padding:2rem 1.5rem 4rem}
+
+/* ===== HIGHLIGHTS ===== */
+.highlights{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1rem;margin-bottom:2.5rem;
+}
+.highlight-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:1.4rem 1.5rem;box-shadow:var(--card-shadow);
+  border-left:3px solid var(--indigo);
+  transition:transform .25s,box-shadow .25s;
+}
+.highlight-card:nth-child(2){border-left-color:var(--vermillion)}
+.highlight-card:nth-child(3){border-left-color:var(--gold)}
+.highlight-card:nth-child(4){border-left-color:var(--chart-4)}
+.highlight-card:hover{transform:translateY(-2px);box-shadow:var(--card-shadow-hover)}
+.highlight-label{
+  font-size:.7rem;font-weight:600;letter-spacing:.08em;
+  color:var(--ink-muted);margin-bottom:.4rem;
+}
+.highlight-value{
+  font-family:'Noto Serif JP',serif;font-weight:700;
+  font-size:1.8rem;color:var(--indigo);line-height:1.2;
+}
+.highlight-card:nth-child(2) .highlight-value{color:var(--vermillion)}
+.highlight-card:nth-child(3) .highlight-value{color:var(--gold)}
+.highlight-card:nth-child(4) .highlight-value{color:var(--chart-4)}
+.highlight-note{font-size:.75rem;color:var(--ink-muted);margin-top:.3rem}
+
+/* ===== SECTION ===== */
+.section{margin-bottom:2.5rem;scroll-margin-top:60px}
+.section-card{
+  background:var(--white);border-radius:var(--radius);
+  box-shadow:var(--card-shadow);overflow:hidden;
+  transition:box-shadow .3s;
+}
+.section-card:hover{box-shadow:var(--card-shadow-hover)}
+.section-header{
+  padding:1.5rem 2rem 1.2rem;
+  border-bottom:1px solid var(--paper-dark);
+  display:flex;align-items:flex-start;gap:1rem;
+}
+.section-qnum{
+  font-family:'Noto Serif JP',serif;font-weight:900;
+  font-size:1.1rem;color:var(--vermillion);
+  background:rgba(200,75,49,0.08);
+  width:2.4rem;height:2.4rem;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:.1rem;
+}
+.section-title{
+  font-family:'Noto Serif JP',serif;font-weight:700;
+  font-size:1.05rem;line-height:1.5;color:var(--ink);
+}
+.section-body{padding:1.5rem 2rem 2rem}
+.chart-wrap{position:relative;width:100%;max-width:700px;margin:0 auto}
+.chart-wrap.doughnut{max-width:380px}
+
+/* ===== INSIGHT BADGES ===== */
+.insight{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:var(--paper-warm);border-radius:6px;
+  padding:.4rem .8rem;font-size:.75rem;color:var(--ink-light);
+  margin-top:1rem;font-weight:500;
+}
+.insight::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--vermillion);flex-shrink:0;
+}
+
+/* ===== COMMENTS ===== */
+.comments-grid{
+  display:grid;gap:.8rem;
+  max-height:600px;overflow-y:auto;
+  padding-right:.5rem;
+}
+.comments-grid::-webkit-scrollbar{width:4px}
+.comments-grid::-webkit-scrollbar-track{background:var(--paper)}
+.comments-grid::-webkit-scrollbar-thumb{background:var(--paper-dark);border-radius:2px}
+.comment-card{
+  padding:1rem 1.2rem;
+  background:var(--paper);border-radius:8px;
+  border-left:3px solid var(--paper-dark);
+  font-size:.85rem;line-height:1.7;color:var(--ink-light);
+  transition:border-color .25s,background .25s;
+}
+.comment-card:hover{
+  border-left-color:var(--vermillion);
+  background:var(--paper-warm);
+}
+.comment-count{
+  font-size:.8rem;color:var(--ink-muted);margin-bottom:1rem;
+  font-weight:500;
+}
+
+/* ===== FOOTER ===== */
+.footer{
+  text-align:center;padding:2rem;
+  font-size:.75rem;color:var(--ink-muted);
+  border-top:1px solid var(--paper-dark);
+  margin-top:1rem;
+}
+
+/* ===== ANIMATIONS ===== */
+.fade-up{
+  opacity:0;transform:translateY(24px);
+  transition:opacity .6s cubic-bezier(.23,1,.32,1),transform .6s cubic-bezier(.23,1,.32,1);
+}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  .hero{padding:2.5rem 1.2rem 2rem}
+  .hero h1{font-size:1.5rem}
+  .hero-meta{gap:1rem}
+  .hero-meta-item .num{font-size:1.3rem}
+  .container{padding:1.2rem 1rem 3rem}
+  .section-header{padding:1.2rem 1.2rem 1rem}
+  .section-body{padding:1.2rem 1rem 1.5rem}
+  .nav-link{padding:.75rem .7rem;font-size:.7rem}
+  .highlights{grid-template-columns:repeat(2,1fr);gap:.8rem}
+}
+@media(max-width:480px){
+  .highlights{grid-template-columns:1fr}
+  .section-header{flex-direction:column;gap:.5rem}
+}
+
+/* ===== PRINT ===== */
+@media print{
+  body{background:#fff;font-size:11pt}
+  body::before{display:none}
+  .nav-bar{display:none}
+  .hero{background:none;color:var(--ink);padding:1rem 0;border-bottom:3px double var(--ink)}
+  .hero::before,.hero::after{display:none}
+  .hero-badge{border-color:var(--ink);color:var(--ink)}
+  .hero-meta-item .num{color:var(--ink)}
+  .hero-sub{color:var(--ink-muted)}
+  .section-card{box-shadow:none;border:1px solid #ddd}
+  .highlight-card{box-shadow:none;border:1px solid #ddd}
+  .section{page-break-inside:avoid;margin-bottom:1.5rem}
+  .fade-up{opacity:1!important;transform:none!important}
+  .comments-grid{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Survey Report 2024</div>
+    <h1>PTAに関するアンケート<br>集計結果</h1>
+    <p class="hero-sub">保護者・教員の皆さまからいただいた声をまとめました</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="num">437</span><span>件の回答</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="num">9</span><span>つの設問</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="num">62</span><span>件の自由記述</span>
+      </div>
+      <div class="hero-meta-item">
+        <span>実施日：2024年3月8日</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-bar" id="navBar">
+  <div class="nav-inner">
+    <a href="#q1" class="nav-link"><span class="qnum">Q1</span>学年</a>
+    <a href="#q2" class="nav-link"><span class="qnum">Q2</span>PTA存続</a>
+    <a href="#q3" class="nav-link"><span class="qnum">Q3</span>活動意向</a>
+    <a href="#q4" class="nav-link"><span class="qnum">Q4</span>活動認知</a>
+    <a href="#q5" class="nav-link"><span class="qnum">Q5</span>広報誌</a>
+    <a href="#q6" class="nav-link"><span class="qnum">Q6</span>広報継続</a>
+    <a href="#q7" class="nav-link"><span class="qnum">Q7</span>ボランティア</a>
+    <a href="#q8" class="nav-link"><span class="qnum">Q8</span>入会意向</a>
+    <a href="#q9" class="nav-link"><span class="qnum">Q9</span>自由記述</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="container">
+
+  <!-- HIGHLIGHTS -->
+  <div class="highlights">
+    <div class="highlight-card fade-up">
+      <div class="highlight-label">PTA存続意向</div>
+      <div class="highlight-value">40.3%</div>
+      <div class="highlight-note">「なくても構わない」が最多</div>
+    </div>
+    <div class="highlight-card fade-up">
+      <div class="highlight-label">条件付き入会意向</div>
+      <div class="highlight-value">31.8%</div>
+      <div class="highlight-note">「強制がなければ入会」が最多</div>
+    </div>
+    <div class="highlight-card fade-up">
+      <div class="highlight-label">広報誌の閲読</div>
+      <div class="highlight-value">84.7%</div>
+      <div class="highlight-note">何らかの形で目を通した割合</div>
+    </div>
+    <div class="highlight-card fade-up">
+      <div class="highlight-label">ボランティア協力</div>
+      <div class="highlight-value">63.6%</div>
+      <div class="highlight-note">何らかの活動に協力可能</div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="section fade-up" id="q1">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q1</div>
+        <div class="section-title">在学中のお子様の学年を教えてください（複数回答可）</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap"><canvas id="chartQ1"></canvas></div>
+        <div class="insight">全学年からバランスよく回答。教員21名も参加。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="section fade-up" id="q2">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q2</div>
+        <div class="section-title">PTAについて、当てはまる（近い）考えをおしえて下さい</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap doughnut"><canvas id="chartQ2"></canvas></div>
+        <div class="insight">「なくても構わない」が40%で最多。「あった方が良い」「必要である」を合わせると約27%。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="section fade-up" id="q3">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q3</div>
+        <div class="section-title">PTAの活動について、当てはまる考えをおしえて下さい（複数回答可）</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap"><canvas id="chartQ3"></canvas></div>
+        <div class="insight">「条件付きで参加したい」が最多。活動内容の見直しを求める声も多数。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="section fade-up" id="q4">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q4</div>
+        <div class="section-title">本年度のPTA活動でご存知の項目はありますか（複数回答可）</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap"><canvas id="chartQ4"></canvas></div>
+        <div class="insight">「旗当番・登校班編成」の認知度が最も高く77%。日常接点のある活動が上位。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="section fade-up" id="q5">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q5</div>
+        <div class="section-title">本年度の広報みなみ（PTA広報誌）はご覧になりましたか</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap doughnut"><canvas id="chartQ5"></canvas></div>
+        <div class="insight">約85%が何らかの形で閲読。ただし「細かく読んだ」は24%に留まる。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="section fade-up" id="q6">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q6</div>
+        <div class="section-title">広報誌の発行を継続した方が良いと思いますか</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap doughnut"><canvas id="chartQ6"></canvas></div>
+        <div class="insight">「どちらでも良い」が49%。WEB形式への移行希望が26%で2番目。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="section fade-up" id="q7">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q7</div>
+        <div class="section-title">ボランティアとしてご協力頂けそうな項目があれば教えて下さい（複数回答可）</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap"><canvas id="chartQ7"></canvas></div>
+        <div class="insight">樹木剪定・除草作業（132件）が最もボランティア希望が多い活動。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="section fade-up" id="q8">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q8</div>
+        <div class="section-title">来年度PTA入会についての考えをおしえて下さい</div>
+      </div>
+      <div class="section-body">
+        <div class="chart-wrap doughnut"><canvas id="chartQ8"></canvas></div>
+        <div class="insight">条件付きを含め、約60%が入会に前向き。「非入会予定」は19%。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="section fade-up" id="q9">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-qnum">Q9</div>
+        <div class="section-title">その他ご意見がありましたらご記入ください</div>
+      </div>
+      <div class="section-body">
+        <div class="comment-count">自由記述 62件中、代表的なご意見を掲載しています</div>
+        <div class="comments-grid" id="commentsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  PTAに関するアンケート集計結果 &mdash; 2024年3月実施 &mdash; 回答数 437件
+</footer>
+
+<script>
+/* ===== CHART DEFAULTS ===== */
+Chart.defaults.font.family = "'Noto Sans JP', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#6b6b8d';
+Chart.defaults.plugins.legend.position = 'bottom';
+Chart.defaults.plugins.legend.labels.padding = 16;
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
+Chart.defaults.animation.duration = 900;
+Chart.defaults.animation.easing = 'easeOutQuart';
+
+const PALETTE = ['#2c3e6b','#c84b31','#d4a953','#5a8a6a','#7b6b9e','#c17d54','#4a7a8a','#9b5a6a','#6a8a5a','#8a6a4a'];
+const PALETTE_SOFT = PALETTE.map(c => c + '18');
+
+function barChart(id, labels, data, orient='y') {
+  const ctx = document.getElementById(id);
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: PALETTE.slice(0, data.length),
+        borderRadius: 5,
+        borderSkipped: false,
+        barThickness: orient === 'y' ? 28 : undefined,
+      }]
+    },
+    options: {
+      indexAxis: orient,
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1a1a2eee',
+          titleFont: { weight: '600' },
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: {
+            label: (ctx) => `${ctx.parsed[orient==='y'?'x':'y']}件`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: orient === 'y', color: '#e8e0d020' },
+          ticks: { font: { size: orient === 'y' ? 11 : 10 } },
+          border: { display: false }
+        },
+        y: {
+          grid: { display: orient !== 'y', color: '#e8e0d020' },
+          ticks: { font: { size: 11 }, autoSkip: false },
+          border: { display: false }
+        }
+      }
+    }
+  });
+}
+
+function doughnutChart(id, labels, data) {
+  const ctx = document.getElementById(id);
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: PALETTE.slice(0, data.length),
+        borderWidth: 2,
+        borderColor: '#fffdf7',
+        hoverBorderWidth: 0,
+        hoverOffset: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      cutout: '55%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 14,
+            font: { size: 11 },
+            generateLabels: function(chart) {
+              const ds = chart.data.datasets[0];
+              const total = ds.data.reduce((a,b) => a+b, 0);
+              return chart.data.labels.map((label, i) => ({
+                text: `${label}（${ds.data[i]}件・${Math.round(ds.data[i]/total*100)}%）`,
+                fillStyle: ds.backgroundColor[i],
+                strokeStyle: ds.backgroundColor[i],
+                lineWidth: 0,
+                pointStyle: 'circle',
+                hidden: false,
+                index: i
+              }));
+            }
+          }
+        },
+        tooltip: {
+          backgroundColor: '#1a1a2eee',
+          padding: 12,
+          cornerRadius: 8,
+          callbacks: {
+            label: (ctx) => {
+              const total = ctx.dataset.data.reduce((a,b) => a+b, 0);
+              const pct = Math.round(ctx.parsed / total * 100);
+              return ` ${ctx.label}: ${ctx.parsed}件（${pct}%）`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ===== RENDER CHARTS ===== */
+
+// Q1
+barChart('chartQ1',
+  ['１年生','２年生','３年生','４年生','５年生','６年生','教員'],
+  [106, 98, 107, 93, 76, 48, 21]
+);
+
+// Q2
+doughnutChart('chartQ2',
+  ['なくても構わない','あった方が良い','どちらでも良い','ない方が良い','必要である'],
+  [176, 107, 87, 58, 9]
+);
+
+// Q3
+barChart('chartQ3',
+  ['時間や内容によっては参加したい','会費を支払うのみなら構わない','活動内容の見直しが必要','活動に参加したいと思わない','活動内容がわからない・知らない','積極的に参加したい'],
+  [160, 121, 120, 114, 77, 8]
+);
+
+// Q4
+barChart('chartQ4',
+  ['旗当番表作成・登校班編成','文化祭バザー・ミニゲーム','まつり南 子供みこし・出店','PTA総会','広報誌発行','運動会来場者誘導','子ども110番の家募集','樹木剪定・除草作業','新家庭教育宣言','コミセン児童作品展示'],
+  [335, 310, 293, 289, 273, 264, 181, 164, 147, 138]
+);
+
+// Q5
+doughnutChart('chartQ5',
+  ['パラパラと確認した','細かいところまで読んだ','記憶にない','読まずに処分した'],
+  [263, 107, 53, 14]
+);
+
+// Q6
+doughnutChart('chartQ6',
+  ['どちらでも良い','WEB形式等 違う形で発行','発行は必要ない','現在の形式で発行'],
+  [210, 112, 83, 23]
+);
+
+// Q7
+barChart('chartQ7',
+  ['参加出来るものはない','樹木剪定・除草作業','コミセン作品展示','ふれあい文化祭','運動会準備・誘導','在学児が6年生のみ'],
+  [159, 132, 106, 84, 69, 28]
+);
+
+// Q8
+doughnutChart('chartQ8',
+  ['強制がなければ入会','非入会の予定','未定','会費のみなら入会','入会予定','会費が安ければ入会','在学児が6年生のみ','その他'],
+  [139, 84, 67, 53, 44, 23, 17, 8]
+);
+
+/* ===== COMMENTS ===== */
+const comments = [
+  "PTA＝こどもを放置して夜の会議というイメージで、とても自分には無理だと思っています。無くしてしまうか、どうしてもやりたい方がいらっしゃれば、その方々で運営してもらえるとありがたいです。",
+  "入会する人と非入会の人が混在し、受けられるサービスは変わらないのに入会する人のみに役員などの負担がかかるようであればPTA自体が必要ないように感じる。",
+  "子ども達の楽しみを残すために、大人も楽しめるPTAになるといいなと思います",
+  "共働きな家庭が多いので自由入会になるのは凄く有難いです。",
+  "先生方のご意見も聞かせていただき、もし可能でしたら公表していただきたいです。どんな行事や場面で保護者の手伝いが必要なのか、先生方のお声が保護者に届けば、ボランティアなどの参加は増えるのでは無いでしょうか。",
+  "PTAに入会しない場合、子どもに具体的な不利益が生じるのか教えてほしい",
+  "仕事や介護等、活動したくても活動できない事情が多い保護者が増えている中、強制で役員をするのは良くないと思います。",
+  "最大限スリム化の方向に賛成します。",
+  "保護者さんと職員の連携は、子どものためには必要だと思います。交通立哨も本当にありがたいです。",
+  "ボランティアでは限界があり、善意の方々の負担が大きくなるのも申し訳なく思います。会費を上げてもいいので、外部の業者に委託するのもいいかもしれません。",
+  "毎年PTAの役員決めの用紙が来るのが正直恐怖です。皆やってきたからという理由で、小さい子の預け先や仕事の都合を調整するのはキツいです。",
+  "広報の発行誌ではなく、安全マップなど子供たちの生活に必要なものを発行したほうがよいのではないでしょうか？",
+  "PTA活動にボランティアでも参加してくださる家庭には、例えば運動会やふれあい文化祭の際に見やすい席を用意したり、何かしらの「お礼」という形で還元があると、ボランティアにも参加しやすいのではないでしょうか。",
+  "入会していない場合の具体的なデメリットを可能な範囲で具体的に知らせてほしい（卒業式での記念品が未入会の児童には無い等）",
+  "何でも削減だけでは運営できなくなる。できる方法を考えながら段階的に改善していかないとPTAも全く機能しない。"
+];
+
+const grid = document.getElementById('commentsGrid');
+comments.forEach(c => {
+  const div = document.createElement('div');
+  div.className = 'comment-card';
+  div.textContent = c;
+  grid.appendChild(div);
+});
+
+/* ===== SCROLL ANIMATIONS ===== */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ===== NAV SCROLL EFFECT ===== */
+const navBar = document.getElementById('navBar');
+const navLinks = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('.section');
+
+window.addEventListener('scroll', () => {
+  navBar.classList.toggle('scrolled', window.scrollY > 100);
+
+  let current = '';
+  sections.forEach(sec => {
+    const top = sec.offsetTop - 100;
+    if (window.scrollY >= top) current = sec.id;
+  });
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+  });
+}, { passive: true });
+</script>
+</body>
+</html>
